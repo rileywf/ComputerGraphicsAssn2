@@ -1,128 +1,114 @@
-/**
- * @Author: Riley Weasel Fat
- * @Title:  Assignment 2 - Part B
-*/ 
 #define PROGRAM_TITLE "Assignment 2 - Part B"
-#define DISPLAY_INFO "LookAt Program"
+#define DISPLAY_INFO "Program"
 
 #include <windows.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
-#include <GL/gl.h>      // OpenGL
-#include <GL/glu.h>     // GLU support library
-#include <gl/glut.h>    // GLUT support library
+#include <GL/gl.h>
+#include <gl/glu.h>
+#include <gl/glut.h>
 
 int Window_ID;
 int Window_Width = 600;
 int Window_Height = 400;
 
-//Cube position and rotation variables
-float X_Rot = 0.9f;
-float Y_Rot = 0.9f;
-float X_Speed = 0.0f;
-float Y_Speed = 0.3f;
-float Z_Off   =-5.0f;
-float X_Off   = 0.0f;
-float Y_Off   = 0.3f;
 
-static void PrintString(void *font, char *str) {
-    int i, len=strlen(str);
+// Cube Position
+float X_Off = 0.0f;
+float Y_Off = 0.0f;
+float Z_Off = 0.0f;
+// y rotation
+float Y_Rot     = 1.0f;
+float Y_Speed   = 0.3f;
 
-    for(i=0; i<len; i++) {
-        glutBitmapCharacter(font, *str++);
-    }
-}
+// camera position
+float lookAtXPos = 0.0f;
+float lookAtYPos = 0.0f;
+float lookAtZPos = 5.0f;
+float tempZPos = 0.0f;
 
-//Cube drawing time
+/////////////////////////////////////////////////////////
+// Routine which actually does the drawing             //
+/////////////////////////////////////////////////////////
 void CallBackRenderScene(void) {
-    char buf[80];
 
-    // manipulate the ModelView 
+    // Need to manipulate the ModelView matrix to move our model around.
     glMatrixMode(GL_MODELVIEW);
 
-    // reset to 0,0,0; no rotation, no scaling
+    // Reset to 0,0,0; no rotation, no scaling
     glLoadIdentity();
 
+    // Move the object back from the screen.
     glTranslatef(X_Off, Y_Off, Z_Off);
-
-    glRotatef(X_Rot, 1.0f, 0.0f, 0.0f);
+    gluLookAt(lookAtXPos, lookAtYPos, lookAtZPos, X_Off, Y_Off, Z_Off, X_Off, lookAtYPos+1.0f, Z_Off);
+    // Rotate the calculated amount.
     glRotatef(Y_Rot, 0.0f, 1.0f, 0.0f);
 
-    // Clear the colorand depth buffers
+    // Clear the colorand depth buffers.
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // This fixed faces from not bein transparent.
+    // This fixed faces from not being transparent.
     glEnable(GL_DEPTH_TEST);
 
-    // Drawing time. DOOT DU DOOT DOO
+
     glBegin(GL_QUADS);
 
-    // Far face.
-// Far face. Green,
-    glNormal3f(0.0f, 0.0f, 1.0f);
-    glColor4f(0.2, 0.9, 0.2, .7f);
-
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(-1.0f, -1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(-1.0f,  1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f( 1.0f,  1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f( 1.0f, -1.0f, -1.0f);
-
-    // Right face.
-    glNormal3f(1.0f, 0.0f, 0.0f);
-    glColor4f(0.2, 0.2, 0.9, 0.9);
-
-    glTexCoord2f(0.005f, 0.005f); glVertex3f( 1.0f, -1.0f, -1.0f); 
-    glTexCoord2f(0.005f, 0.005f);  glVertex3f( 1.0f,  1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f( 1.0f,  1.0f,  1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f( 1.0f, -1.0f,  1.0f);
-
-    // Top face.
+    // Top
     glNormal3f(0.0f, 1.0f, 0.0f);
     glColor4f(0.6, 0.3, 0.7, 0.7);
 
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(-1.0f, 1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(-1.0f, 1.0f, 1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(1.0f, 1.0f, 1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(1.0f, 1.0f, -1.0f);
+    glVertex3f(-1.0f, 1.0f, -1.0f);
+    glVertex3f(-1.0f, 1.0f, 1.0f);
+    glVertex3f(1.0f, 1.0f, 1.0f);
+    glVertex3f(1.0f, 1.0f, -1.0f);
 
-    // Bottom face.
+    //Bottom
     glNormal3f(0.0f, -1.0f, 0.0f);
     glColor4f(0.9, 0.5, 0.3, .7);
 
-    glTexCoord2f(0.995f, 0.005f); glVertex3f(-1.0f, -1.0f, -1.0f);
-    glTexCoord2f(2.995f, 2.995f); glVertex3f(-1.0f, -1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.995f); glVertex3f(-1.0f, -1.0f, -1.0f);
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(-1.0f, -1.0f, 1.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+    glVertex3f(-1.0f, -1.0f, 1.0f);
 
-    // Front face; offset.  Multi-colored, 50% opaque.
+    //Near
     glNormal3f( 0.0f, 0.0f, 1.0f);
     glColor4f( 0.9f, 0.2f, 0.2f, 0.9f);
-    
-    glTexCoord2f( 0.005f, 0.005f); glVertex3f(-1.0f, -1.0f,  1.0f);
-    glColor4f( 0.2f, 0.9f, 0.2f, 0.5f);
-    glTexCoord2f( 0.995f, 0.005f); glVertex3f( 1.0f, -1.0f,  1.0f);
-    glColor4f( 0.2f, 0.2f, 0.9f, 0.5f);
-    glTexCoord2f( 0.995f, 0.995f); glVertex3f( 1.0f,  1.0f,  1.0f); 
-    glColor4f( 0.1f, 0.1f, 0.1f, 0.5f);
-    glTexCoord2f( 0.005f, 0.995f); glVertex3f(-1.0f,  1.0f,  1.0f);
 
+    glVertex3f(-1.0f, -1.0f,  1.0f);
+    glVertex3f( 1.0f, -1.0f,  1.0f);
+    glVertex3f( 1.0f,  1.0f,  1.0f); 
+    glVertex3f(-1.0f,  1.0f,  1.0f);
 
-    // Left Face; offset.  Yellow, varying levels of opaque.
+    //Far
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glColor4f(0.2, 0.9, 0.2, .7f);
+
+    glVertex3f(-1.0f, -1.0f, -1.0f);
+    glVertex3f(-1.0f,  1.0f, -1.0f);
+    glVertex3f( 1.0f,  1.0f, -1.0f);
+    glVertex3f( 1.0f, -1.0f, -1.0f);
+
+    //Left
     glNormal3f(-1.0f, 0.0f, 0.0f);  
     glColor4f(0.9,0.9,0.2,0.0);
     
-    glTexCoord2f(0.005f, 0.005f); glVertex3f(-1.0f, -1.0f, -1.0f); 
-    //glColor4f(0.9,0.9,0.2,0.66);
-    glTexCoord2f(0.995f, 0.005f); glVertex3f(-1.0f, -1.0f,  1.0f);
-    //glColor4f(0.9,0.9,0.2,1.0);
-    glTexCoord2f(0.995f, 0.995f); glVertex3f(-1.0f,  1.0f,  1.0f);
-    //glColor4f(0.9,0.9,0.2,0.33);
-    glTexCoord2f(0.005f, 0.995f); glVertex3f(-1.0f,  1.0f, -1.0f);
+    glVertex3f(-1.0f, -1.0f, -1.0f); 
+    glVertex3f(-1.0f, -1.0f,  1.0f);
+    glVertex3f(-1.0f,  1.0f,  1.0f);
+    glVertex3f(-1.0f,  1.0f, -1.0f);
 
+    //Right
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glColor4f(0.2, 0.2, 0.9, 0.9);
 
-    // All polyons have been drawn.
+    glVertex3f( 1.0f, -1.0f, -1.0f);
+    glVertex3f( 1.0f,  1.0f, -1.0f);
+    glVertex3f( 1.0f,  1.0f,  1.0f);
+    glVertex3f( 1.0f, -1.0f,  1.0f);
+
     glEnd();
 
     // Move back to the origin
@@ -133,15 +119,6 @@ void CallBackRenderScene(void) {
 
     // But we like our current view too; so we save it here.
     glPushMatrix();
-
-    // Display a string.
-    // Now we set up a new projection for the text.
-    glLoadIdentity();
-    glOrtho(0, Window_Width, 0, Window_Width, -1.0, 1.0);
-    glColor4f(0.6, 1.0, 0.6, 1.00);
-    sprintf(buf, "%s", DISPLAY_INFO);           // Print the string into the buffer.
-    glRasterPos2i(2, 2);                        // Set the coordinate.
-    PrintString(GLUT_BITMAP_HELVETICA_12, buf); // Display the string.
 
     // To ease, simply translate up. Note we're working in screen.
     // pixels in this projection.
@@ -159,14 +136,59 @@ void CallBackRenderScene(void) {
     glutSwapBuffers();
 
     // Now let's do the motion calculations.
-    X_Rot += X_Speed;
     Y_Rot += Y_Speed;
+}
+
+void myControlKey(unsigned char key, int x, int y) {
+    switch(key) {
+        case 65: // 'a'
+            Z_Off -= 1.0f;
+            lookAtZPos -= 1.0f;
+            break;
+        case 90: //'z'
+            Z_Off += 1.0f;
+            lookAtZPos += 1.0f;
+            break;
+        default:
+        printf("Nothing pressed");
+        break;
+    }
 
 }
 
+void mouseControl(int button, int state, int x, int y) {
+    if(button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+        tempZPos = lookAtZPos;
+        lookAtXPos = 5.0f;
+        lookAtYPos = 5.0f;
+        lookAtZPos = 5.0f;
+    }
+    if(button == GLUT_LEFT_BUTTON && state == GLUT_UP) {
+        lookAtXPos = 0.0f;
+        lookAtYPos = 0.0f;
+        lookAtZPos = tempZPos;
+    }
+
+    if(button == GLUT_RIGHT_BUTTON && state == GLUT_DOWN) {
+        tempZPos = Z_Off;
+        lookAtXPos = 5.0f;
+        lookAtYPos = 5.0f;
+        lookAtZPos = Z_Off;
+    }
+
+    if(button == GLUT_RIGHT_BUTTON && state == GLUT_UP) {
+        lookAtXPos = 0.0f;
+        lookAtYPos = 0.0f;
+        lookAtZPos = Z_Off;
+    }
+}
+
+
+///////////////////////////////////////////////////////////////
+// Callback routine executed whenever the window is resized. //
+//////////////////////////////////////////////////////////////
 void CallBackResizeScene(int Width, int Height) {
-    // core dump bad, avoid
-    if(Height == 0) {
+    if (Height == 0) {
         Height = 1;
     }
 
@@ -182,29 +204,26 @@ void CallBackResizeScene(int Width, int Height) {
     Window_Height = Height;
 }
 
-// Setup program before passing the control
-//  to the main OpenGL event Loop
+////////////////////////////////////////////////////////
+//   Setup your program before passing the control    //
+//   to the main OpenGL event loop.                   //
+////////////////////////////////////////////////////////
 void MyInit(int Width, int Height) {
-    // Colour to clear Colour buffer to.
-    glClearColor(0.1f, 0.1f, 0.1f, 0.0f);
+    glClearColor(0.1f, 0.1f, 0.1f, 0.1f);
 
-    // Depth to clear depth butter to; type of test.
     glClearDepth(1.0);
     glDepthFunc(GL_LESS);
 
-    // Enables smooth color shading; try GL_FLAT for (lack of) fun.
     glShadeModel(GL_SMOOTH);
 
-    // Load up the correct perspective matrix, using a callback directly
     CallBackResizeScene(Width, Height);
 }
 
 
-//Main
 int main(int argc, char **argv) {
     glutInit(&argc, argv);
 
-    // To see OpenGL drawing, take ot the GLUT_DOUBLE request.
+    // To see OpenGL drawing, take out the GLUT_DOUBLE request.
     glutInitDisplayMode(GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH);
 
     // The following is for window creation.
@@ -214,16 +233,28 @@ int main(int argc, char **argv) {
     // Create and Open a window with it's title.
     Window_ID = glutCreateWindow(PROGRAM_TITLE);
 
-    // Register and install the callback function to do the drawing. 
-   glutDisplayFunc(&CallBackRenderScene);
+     // Register and install the callback function to do the drawing. 
+    glutDisplayFunc(&CallBackRenderScene);
 
-   // It's a good idea to know when our window's resized.
-   glutReshapeFunc(&CallBackResizeScene);
+    // If there's nothing to do, draw.
+    glutIdleFunc(&CallBackRenderScene);
 
-   MyInit(Window_Width, Window_Height);
+    // It's a good idea to know when our window's resized.
+    glutReshapeFunc(&CallBackResizeScene);
 
-   //Pass control to OpenGL
-   glutMainLoop();
 
-   return 1;
+    //callbacks
+    glutMouseFunc(&mouseControl);
+    glutKeyboardFunc(&myControlKey);
+
+    MyInit(Window_Width, Window_Height);
+
+    // Above functions represents those you will do to set up your
+    // application program.
+    // Now pass off control to OpenGL.
+    glutMainLoop(); 
+    // Never returns.
+    return 1; 
+
 }
+
