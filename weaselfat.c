@@ -24,11 +24,14 @@ float Y_Rot     = 1.0f;
 float Y_Speed   = 0.3f;
 
 // camera position
-float lookAtXPos = 0.0f;
-float lookAtYPos = 0.0f;
-float lookAtZPos = 5.0f;
-float tempZPos = 0.0f;
+float lookAtX = 0.0f;
+float lookAtY = 0.0f;
+float lookAtZ = 5.0f;
 
+float fixedPos = 5.0f;
+
+bool mouseR = false;
+bool mouseL = false;
 /////////////////////////////////////////////////////////
 // Routine which actually does the drawing             //
 /////////////////////////////////////////////////////////
@@ -41,8 +44,8 @@ void CallBackRenderScene(void) {
     glLoadIdentity();
 
     // Move the object back from the screen.
-    glTranslatef(X_Off, Y_Off, Z_Off);
-    gluLookAt(lookAtXPos, lookAtYPos, lookAtZPos, X_Off, Y_Off, Z_Off, X_Off, lookAtYPos+1.0f, Z_Off);
+    gluLookAt(lookAtX, lookAtY, lookAtZ, 0.0f, 0.0f, Z_Off, 0, 1, 0);
+    glTranslatef(0.0f, 0.0f, Z_Off);
     // Rotate the calculated amount.
     glRotatef(Y_Rot, 0.0f, 1.0f, 0.0f);
 
@@ -65,14 +68,14 @@ void CallBackRenderScene(void) {
     glVertex3f(1.0f, 1.0f, -1.0f);
 
     //Bottom
-    glNormal3f(0.0f, -1.0f, 0.0f);
-    glColor4f(0.9, 0.5, 0.3, .7);
+    glNormal3f(0.0f, -1.0f,1.0f);
+    glColor4f(0.9, 0.5, 0.3, .9f);
 
+    glVertex3f( 1.0f, -1.0f,  1.0f);
+    glVertex3f(-1.0f, -1.0f,  1.0f);
     glVertex3f(-1.0f, -1.0f, -1.0f);
-    glVertex3f(-1.0f, -1.0f, -1.0f);
-    glVertex3f(-1.0f, -1.0f, -1.0f);
-    glVertex3f(-1.0f, -1.0f, 1.0f);
-
+    glVertex3f( 1.0f, -1.0f, -1.0f);
+ 
     //Near
     glNormal3f( 0.0f, 0.0f, 1.0f);
     glColor4f( 0.9f, 0.2f, 0.2f, 0.9f);
@@ -135,19 +138,33 @@ void CallBackRenderScene(void) {
     // All done drawing. Let's show it.
     glutSwapBuffers();
 
+    if(mouseR == true) {
+        lookAtX = 5.0f;
+        lookAtY = 5.0f;
+        lookAtZ = Z_Off;
+    } else if (mouseL == true) {
+        lookAtX = 5.0f;
+        lookAtY = 5.0f;
+        lookAtZ = 5.0f;
+    } else {
+        lookAtX = 0.0f;
+        lookAtY = 0.0f;
+        lookAtZ = Z_Off + 5; 
+    }
+
     // Now let's do the motion calculations.
     Y_Rot += Y_Speed;
 }
 
 void myControlKey(unsigned char key, int x, int y) {
     switch(key) {
-        case 65: // 'a'
-            Z_Off -= 1.0f;
-            lookAtZPos -= 1.0f;
+        case 'a':
+            Z_Off -= .5f;
+            lookAtZ -= .5f;
             break;
-        case 90: //'z'
-            Z_Off += 1.0f;
-            lookAtZPos += 1.0f;
+        case 'z':
+            Z_Off += .5f;
+            lookAtZ += .5f;
             break;
         default:
         printf("Nothing pressed");
@@ -157,29 +174,25 @@ void myControlKey(unsigned char key, int x, int y) {
 }
 
 void mouseControl(int button, int state, int x, int y) {
-    if(button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
-        tempZPos = lookAtZPos;
-        lookAtXPos = 5.0f;
-        lookAtYPos = 5.0f;
-        lookAtZPos = 5.0f;
-    }
-    if(button == GLUT_LEFT_BUTTON && state == GLUT_UP) {
-        lookAtXPos = 0.0f;
-        lookAtYPos = 0.0f;
-        lookAtZPos = tempZPos;
-    }
 
-    if(button == GLUT_RIGHT_BUTTON && state == GLUT_DOWN) {
-        tempZPos = Z_Off;
-        lookAtXPos = 5.0f;
-        lookAtYPos = 5.0f;
-        lookAtZPos = Z_Off;
-    }
-
-    if(button == GLUT_RIGHT_BUTTON && state == GLUT_UP) {
-        lookAtXPos = 0.0f;
-        lookAtYPos = 0.0f;
-        lookAtZPos = Z_Off;
+    //// why does state not keep it's state
+    /// seems too lose it after being pressed
+    switch (button) {
+        case GLUT_RIGHT_BUTTON:
+            if(state == GLUT_DOWN) {
+                mouseR = true;
+            } else if( state== GLUT_UP) {
+                mouseR = false;
+            }
+        break;
+        case GLUT_LEFT_BUTTON:
+            if(state == GLUT_DOWN) {
+                mouseL = true;
+            }
+            else if(state == GLUT_UP) {
+                mouseL = false;
+            }
+        break;
     }
 }
 
@@ -196,7 +209,8 @@ void CallBackResizeScene(int Width, int Height) {
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0f, (GLfloat)Width/(GLfloat)Height, 0.1f, 100.0f);
+    //gluPerspective(45.0f, (GLfloat)Width/(GLfloat)Height, 0.1f, 100.0f);
+    glOrtho(-6, +6, -4, +4, -50, 50);
 
     glMatrixMode(GL_MODELVIEW);
 
@@ -212,7 +226,7 @@ void MyInit(int Width, int Height) {
     glClearColor(0.1f, 0.1f, 0.1f, 0.1f);
 
     glClearDepth(1.0);
-    glDepthFunc(GL_LESS);
+    glDepthFunc(GL_FLAT);
 
     glShadeModel(GL_SMOOTH);
 
